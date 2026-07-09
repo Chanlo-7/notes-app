@@ -1,0 +1,23 @@
+{
+  "name": "随记 - 轻量笔记",
+  "short_name": "随记",
+  "description": "一款轻量级笔记软件，快速记录、轻松查找",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F0F1F6",
+  "theme_color": "#5B6ABF",
+  "orientation": "any",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

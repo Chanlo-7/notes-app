@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!--
+  ============================================
+  文件名：index.html
+  功能：随记 (SuiJi) 笔记软件 - 主页面
+  说明：采用侧边栏 + 主内容区布局，所有操作在一个页面内完成
+  创建时间：2026-07-09
+  ============================================
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随记 (SuiJi) - 轻量笔记</title>
+
+  <!-- ==================== PWA 相关配置 ==================== -->
+  <!-- 网站图标（同时作为 PWA 图标） -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+  <!-- PWA 清单文件：定义应用的名称、图标、颜色、启动方式等 -->
+  <link rel="manifest" href="manifest.json">
+  <!-- 主题颜色：浏览器地址栏和状态栏的颜色 -->
+  <meta name="theme-color" content="#5B6ABF">
+  <!-- 苹果设备专用：添加到主屏幕后的配置 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="随记">
+  <!-- 苹果设备图标 -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+
+  <!-- 引入样式文件 -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ==================== 整个应用的根容器 ==================== -->
+  <div id="app">
+
+    <!-- ==================== 左侧边栏 ==================== -->
+    <aside id="sidebar">
+
+      <!-- 应用标题 -->
+      <header id="sidebar-header">
+        <h1 id="app-title">📝 随记</h1>
+        <span id="app-subtitle">轻量笔记，随手记录</span>
+      </header>
+
+      <!-- 新建笔记按钮 -->
+      <button id="btn-new-note" title="创建一条新笔记">
+        ✚ 新建笔记
+      </button>
+
+      <!-- 搜索框 -->
+      <div id="search-box">
+        <span id="search-icon">🔍</span>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="搜索笔记..."
+          autocomplete="off"
+        >
+        <!-- 当搜索框有内容时，显示清除按钮 -->
+        <button id="btn-clear-search" title="清除搜索">✕</button>
+      </div>
+
+      <!-- 分类筛选区域 -->
+      <nav id="category-nav">
+        <div id="category-header">
+          <h3 id="category-title">📂 分类筛选</h3>
+          <button id="btn-add-category" title="添加新分类">＋</button>
+        </div>
+        <!-- 添加分类的内联输入框（默认隐藏） -->
+        <div id="category-add-box" style="display: none;">
+          <input id="category-add-input" type="text" placeholder="输入分类名称…" maxlength="20">
+          <button id="btn-confirm-add" title="确认添加">✓</button>
+          <button id="btn-cancel-add" title="取消">✕</button>
+        </div>
+        <ul id="category-list">
+          <!-- 分类项由 JavaScript 动态生成 -->
+        </ul>
+      </nav>
+
+      <!-- 笔记列表区域 -->
+      <div id="note-list-container">
+        <h3 id="note-list-title">📄 笔记列表</h3>
+        <!-- 当没有笔记时显示的提示 -->
+        <p id="empty-hint">还没有笔记，点击上方按钮创建第一条吧 ✨</p>
+        <ul id="note-list">
+          <!-- 笔记项由 JavaScript 动态生成 -->
+        </ul>
+      </div>
+
+      <!-- 侧边栏底部：笔记统计 -->
+      <footer id="sidebar-footer">
+        <span id="note-count">共 0 条笔记</span>
+      </footer>
+
+    </aside>
+
+    <!-- ==================== 右侧主内容区 ==================== -->
+    <main id="main-content">
+
+      <!-- 未选择笔记时的欢迎画面 -->
+      <div id="welcome-view">
+        <div id="welcome-icon">📒</div>
+        <h2>欢迎使用「随记」</h2>
+        <p>点击左侧笔记查看内容，或创建一条新笔记</p>
+        <div id="shortcut-hints">
+          <span>💡 小提示：点击 ✚ 新建笔记 即可开始记录</span>
+        </div>
+      </div>
+
+      <!-- 笔记编辑区（默认隐藏，选中笔记后显示） -->
+      <div id="editor-view" style="display: none;">
+
+        <!-- 笔记标题（可编辑） -->
+        <input
+          id="note-title-input"
+          type="text"
+          placeholder="输入笔记标题..."
+          maxlength="100"
+        >
+
+        <!-- 分割线 -->
+        <hr id="editor-divider">
+
+        <!-- 笔记正文（可编辑） -->
+        <textarea
+          id="note-content-input"
+          placeholder="在这里输入笔记内容..."
+          rows="15"
+        ></textarea>
+
+        <!-- 笔记元信息区（分类、标签、时间） -->
+        <div id="note-meta">
+
+          <!-- 分类选择 -->
+          <div class="meta-row">
+            <label for="note-category-select">📂 分类：</label>
+            <select id="note-category-select">
+              <!-- 分类选项由 JavaScript 动态生成 -->
+            </select>
+          </div>
+
+          <!-- 标签输入 -->
+          <div class="meta-row">
+            <label for="note-tags-input">🏷️ 标签：</label>
+            <input
+              id="note-tags-input"
+              type="text"
+              placeholder="多个标签用逗号分隔，如：前端, HTML"
+              maxlength="100"
+            >
+          </div>
+
+          <!-- 时间戳展示 -->
+          <div class="meta-row" id="timestamps">
+            <span id="created-time">🕐 创建：--</span>
+            <span id="updated-time">🕐 修改：--</span>
+          </div>
+
+        </div>
+
+        <!-- 操作按钮区 -->
+        <div id="editor-actions">
+          <button id="btn-delete" title="删除当前笔记">🗑️ 删除笔记</button>
+          <button id="btn-export" title="导出全部笔记为 JSON 文件">📤 导出数据</button>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==================== 自定义确认弹窗（遮罩层） ==================== -->
+  <!-- 用于删除笔记时的确认提示 -->
+  <div id="modal-overlay" style="display: none;">
+    <div id="modal-box">
+      <p id="modal-message"></p>
+      <div id="modal-actions">
+        <button id="modal-btn-cancel">取消</button>
+        <button id="modal-btn-confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 底部状态栏（Toast 提示） ==================== -->
+  <div id="toast"></div>
+
+  <!-- ==================== 引入 JavaScript 模块 ==================== -->
+  <!-- 注意：加载顺序很重要！先加载公共模块，再加载依赖它的模块 -->
+  <script src="js/storage.js"></script>   <!-- 存储模块：提供数据读写能力 -->
+  <script src="js/sidebar.js"></script>   <!-- 侧边栏模块：列表、搜索、分类 -->
+  <script src="js/editor.js"></script>    <!-- 编辑区模块：查看、编辑、删除 -->
+  <script src="js/app.js"></script>       <!-- 应用主入口：初始化、协调各模块 -->
+
+</body>
+</html>

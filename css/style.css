@@ -1,0 +1,1000 @@
+/*
+ * ============================================
+ * 文件名：style.css
+ * 功能：随记 (SuiJi) 笔记软件 - 全局样式（视觉美化版）
+ * 说明：
+ *   - 采用 CSS 变量统一管理颜色，方便以后一键换肤
+ *   - Flexbox 响应式布局，侧边栏 + 主内容区
+ *   - 现代化设计风格：柔和的阴影、圆角、渐变和过渡动画
+ * 创建时间：2026-07-09
+ * 最后更新：2026-07-09（视觉美化 + 分类管理 UI）
+ * ============================================
+ */
+
+/* ==================== 1. CSS 变量（设计系统） ==================== */
+:root {
+  /* ── 主色调：优雅的靛蓝色系 ── */
+  --color-primary: #5B6ABF;
+  --color-primary-light: #7C8CF0;
+  --color-primary-dark: #4A56A8;
+  --color-primary-bg: rgba(91, 106, 191, 0.06);
+  --color-primary-bg-hover: rgba(91, 106, 191, 0.12);
+
+  /* ── 语义色 ── */
+  --color-danger: #E05353;
+  --color-danger-hover: #C0392B;
+  --color-danger-bg: rgba(224, 83, 83, 0.06);
+  --color-success: #27AE60;
+
+  /* ── 背景色 ── */
+  --bg-app: #F0F1F6;                 /* 应用外层背景（极淡的灰蓝） */
+  --bg-sidebar: #F8F9FC;             /* 侧边栏背景 */
+  --bg-main: #FFFFFF;                /* 主内容区背景 */
+  --bg-hover: rgba(0, 0, 0, 0.04);   /* 通用悬停背景 */
+  --bg-active: rgba(91, 106, 191, 0.1); /* 选中状态背景（主题色半透明） */
+
+  /* ── 文字颜色 ── */
+  --text-primary: #1E2140;           /* 主要文字（深蓝黑） */
+  --text-secondary: #6B6F8A;         /* 次要文字 */
+  --text-muted: #AEB1C5;             /* 更淡的文字 / 占位符 */
+
+  /* ── 边框 ── */
+  --border-color: #E8E9F0;
+  --border-light: #F0F1F5;
+
+  /* ── 阴影 ── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.10);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(91, 106, 191, 0.18);
+
+  /* ── 圆角 ── */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* ── 间距 ── */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* ── 布局 ── */
+  --sidebar-width: 290px;
+
+  /* ── 过渡 ── */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==================== 2. 全局重置 ==================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+               "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;      /* 字体抗锯齿，Mac 上更清晰 */
+  -moz-osx-font-smoothing: grayscale;
+}
+
+ul, ol { list-style: none; }
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  border: none;
+  outline: none;
+  color: inherit;
+  background: transparent;
+}
+
+/* 文本选中颜色 */
+::selection {
+  background-color: var(--color-primary-bg-hover);
+  color: var(--color-primary-dark);
+}
+
+/* ==================== 3. 应用根容器 ==================== */
+#app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  max-width: 1200px;               /* 在大屏幕上限制最大宽度，居中显示 */
+  margin: 0 auto;
+  box-shadow: var(--shadow-lg);    /* 让整个应用浮起来的感觉 */
+  border-radius: 0;                /* 全屏时直角，大屏时由下面控制 */
+  overflow: hidden;
+  background-color: var(--bg-main);
+}
+
+/* 屏幕宽度 >= 1200px 时，让应用"浮"在背景上 */
+@media (min-width: 1200px) {
+  #app {
+    margin: 16px auto;
+    height: calc(100vh - 32px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ==================== 4. 左侧边栏 ==================== */
+#sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  height: 100%;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── 4.1 侧边栏头部 ── */
+#sidebar-header {
+  padding: var(--spacing-lg) var(--spacing-md) var(--spacing-sm);
+  text-align: center;
+  /* 底部渐变分割线 */
+  border-bottom: 1px solid var(--border-light);
+  background: linear-gradient(180deg, var(--bg-sidebar) 60%, rgba(248, 249, 252, 0.4));
+}
+
+#app-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  /* 标题加一点点渐变效果 */
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#app-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ── 4.2 新建笔记按钮 ── */
+#btn-new-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: var(--spacing-md);
+  padding: 11px 0;
+  width: calc(100% - var(--spacing-md) * 2);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: #FFF;
+  font-size: 14.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 8px rgba(91, 106, 191, 0.25);
+  letter-spacing: 0.3px;
+}
+
+#btn-new-note:hover {
+  box-shadow: 0 4px 16px rgba(91, 106, 191, 0.4);
+  transform: translateY(-1px);     /* 鼠标悬停时微微上浮 */
+}
+
+#btn-new-note:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 1px 4px rgba(91, 106, 191, 0.2);
+}
+
+/* ── 4.3 搜索框 ── */
+#search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0 var(--spacing-md) var(--spacing-sm);
+  padding: 9px 12px;
+  background-color: #FFF;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+#search-box:focus-within {
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-focus);
+}
+
+#search-icon {
+  font-size: 14px;
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+#search-input {
+  flex: 1;
+  padding: 2px 0;
+  background: transparent;
+  font-size: 13.5px;
+}
+
+#search-input::placeholder {
+  color: var(--text-muted);
+}
+
+#btn-clear-search {
+  display: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+  line-height: 20px;
+  text-align: center;
+}
+
+#btn-clear-search:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ── 4.4 分类导航 ── */
+#category-nav {
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm);
+  border-bottom: 1px solid var(--border-light);
+}
+
+#category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+#category-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+
+/* 添加分类的 "+" 按钮 */
+#btn-add-category {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+#btn-add-category:hover {
+  background-color: var(--bg-hover);
+  color: var(--color-primary);
+}
+
+/* 添加分类的内联输入框 */
+#category-add-box {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: 6px;
+  padding: 4px;
+  background: #FFF;
+  border: 1.5px solid var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+}
+
+#category-add-input {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+#category-add-input::placeholder {
+  color: var(--text-muted);
+}
+
+#btn-confirm-add,
+#btn-cancel-add {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+#btn-confirm-add {
+  color: var(--color-success);
+}
+
+#btn-confirm-add:hover {
+  background-color: rgba(39, 174, 96, 0.1);
+}
+
+#btn-cancel-add {
+  color: var(--text-muted);
+}
+
+#btn-cancel-add:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* 分类列表 */
+#category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* 单个分类项 */
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.category-item:hover {
+  background-color: var(--bg-hover);
+}
+
+/* 当前选中的分类：用主题色背景高亮 */
+.category-item.active {
+  background-color: var(--color-primary-bg);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+
+.category-item.active:hover {
+  background-color: var(--color-primary-bg-hover);
+}
+
+/* 分类名称：超长时显示省略号 */
+.category-item .category-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分类数量徽标 */
+.category-item .count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.category-item.active .count {
+  background-color: rgba(91, 106, 191, 0.15);
+  color: var(--color-primary-dark);
+}
+
+/* 分类操作按钮组（重命名、删除） */
+.category-actions {
+  display: flex;
+  gap: 1px;
+  opacity: 0;                      /* 默认隐藏 */
+  transition: opacity var(--transition-fast);
+  flex-shrink: 0;
+}
+
+/* 鼠标悬停在分类项上时，显示操作按钮 */
+.category-item:hover .category-actions {
+  opacity: 1;
+}
+
+/* "全部分类"项的操作按钮（不需要操作，始终隐藏） */
+.category-item-all .category-actions {
+  display: none;
+}
+
+/* 重命名按钮 */
+.btn-edit-category {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+.btn-edit-category:hover {
+  background-color: rgba(91, 106, 191, 0.1);
+  color: var(--color-primary);
+}
+
+/* 删除按钮 */
+.btn-delete-category {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+.btn-delete-category:hover {
+  background-color: rgba(224, 83, 83, 0.1);
+  color: var(--color-danger);
+}
+
+/* ── 4.5 笔记列表 ── */
+#note-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+}
+
+#note-list-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+/* 空状态提示 */
+#empty-hint {
+  display: none;
+  padding: var(--spacing-xl) var(--spacing-md);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 2;
+}
+
+#note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 单条笔记卡片 */
+.note-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  border: 1.5px solid transparent;
+}
+
+.note-item:hover {
+  background-color: var(--bg-hover);
+}
+
+/* 当前选中的笔记 */
+.note-item.active {
+  background-color: #FFF;
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-xs);
+}
+
+.note-item .note-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note-item .note-item-preview {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.note-item .note-item-time {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ── 4.6 侧边栏底部 ── */
+#sidebar-footer {
+  padding: 10px var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+  text-align: center;
+}
+
+#note-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ==================== 5. 右侧主内容区 ==================== */
+#main-content {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--bg-main);
+  /* 右侧加一点渐变背景，增加层次感 */
+  background-image: radial-gradient(
+    circle at 80% 20%,
+    rgba(91, 106, 191, 0.02) 0%,
+    transparent 50%
+  );
+}
+
+/* ── 5.1 欢迎画面 ── */
+#welcome-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+#welcome-icon {
+  font-size: 72px;
+  margin-bottom: var(--spacing-lg);
+  opacity: 0.5;
+  /* 微小的浮动动画 */
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 浮动动画：上下微微移动 */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+#welcome-view h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+#welcome-view p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-lg);
+}
+
+#shortcut-hints {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background-color: var(--bg-sidebar);
+  padding: 10px 20px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-light);
+  line-height: 1.8;
+}
+
+/* ── 5.2 编辑区 ── */
+#editor-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-xl);
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* 笔记标题输入框 */
+#note-title-input {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: var(--spacing-sm) 0;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.3px;
+}
+
+#note-title-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+#note-title-input:focus {
+  border-bottom-color: var(--color-primary-light);
+}
+
+/* 分割线 */
+#editor-divider {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--border-color) 0%,
+    var(--border-light) 50%,
+    transparent 100%
+  );
+  margin: var(--spacing-md) 0 var(--spacing-lg);
+}
+
+/* 笔记正文输入框 */
+#note-content-input {
+  flex: 1;
+  resize: none;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--text-primary);
+  padding: var(--spacing-sm) 0;
+  min-height: 320px;
+}
+
+#note-content-input::placeholder {
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+/* ── 5.3 笔记元信息 ── */
+#note-meta {
+  padding: var(--spacing-md) 0;
+  margin-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.meta-row label {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-primary);
+  min-width: 48px;
+}
+
+/* 分类下拉框 */
+#note-category-select {
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: #FFF;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all var(--transition-fast);
+  /* 自定义下拉箭头 */
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6F8A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+#note-category-select:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-focus);
+}
+
+/* 标签输入框 */
+#note-tags-input {
+  flex: 1;
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: #FFF;
+  font-size: 13px;
+  min-width: 180px;
+  transition: all var(--transition-fast);
+}
+
+#note-tags-input:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: var(--shadow-focus);
+}
+
+#timestamps {
+  display: flex;
+  gap: var(--spacing-md);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ── 5.4 操作按钮 ── */
+#editor-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-md);
+  margin-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+}
+
+#btn-delete,
+#btn-export {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+  letter-spacing: 0.2px;
+}
+
+/* 删除按钮 */
+#btn-delete {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+#btn-delete:hover {
+  background-color: var(--color-danger);
+  color: #FFF;
+  box-shadow: 0 2px 8px rgba(224, 83, 83, 0.25);
+}
+
+/* 导出按钮 */
+#btn-export {
+  color: var(--color-primary);
+  background-color: var(--color-primary-bg);
+  margin-left: auto;
+}
+
+#btn-export:hover {
+  background-color: var(--color-primary);
+  color: #FFF;
+  box-shadow: 0 2px 8px rgba(91, 106, 191, 0.25);
+}
+
+/* ==================== 6. 自定义弹窗（遮罩层） ==================== */
+#modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);      /* 背景模糊（毛玻璃效果） */
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;     /* 出现时有渐入动画 */
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#modal-box {
+  background-color: #FFF;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+  min-width: 340px;
+  max-width: 440px;
+  text-align: center;
+  animation: slideUp 0.25s ease;   /* 弹窗从下方滑入 */
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#modal-message {
+  font-size: 15px;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-lg);
+  line-height: 1.8;
+  white-space: pre-line;           /* 保留换行符 */
+}
+
+#modal-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: center;
+}
+
+#modal-btn-cancel,
+#modal-btn-confirm {
+  padding: 9px 28px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+#modal-btn-cancel {
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-color);
+}
+
+#modal-btn-cancel:hover {
+  background-color: var(--bg-hover);
+}
+
+#modal-btn-confirm {
+  background-color: var(--color-danger);
+  color: #FFF;
+  box-shadow: 0 2px 8px rgba(224, 83, 83, 0.25);
+}
+
+#modal-btn-confirm:hover {
+  background-color: var(--color-danger-hover);
+  box-shadow: 0 4px 14px rgba(224, 83, 83, 0.35);
+}
+
+/* ==================== 7. Toast 提示 ==================== */
+#toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  background-color: var(--text-primary);
+  color: #FFF;
+  border-radius: var(--radius-xl);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+  z-index: 2000;
+  letter-spacing: 0.3px;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+/* ==================== 8. 滚动条美化 ==================== */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* ==================== 9. 响应式设计 ==================== */
+@media (max-width: 720px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+
+  #app {
+    max-width: 100%;
+  }
+
+  #editor-view {
+    padding: var(--spacing-md);
+  }
+
+  #note-title-input {
+    font-size: 22px;
+  }
+
+  #note-content-input {
+    font-size: 14.5px;
+  }
+
+  #app-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* 手机屏幕上改为上下布局（暂不启用，保留以备后用） */
+  /*
+  #app {
+    flex-direction: column;
+  }
+  #sidebar {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+  }
+  */
+}
+
+/* ==================== 10. 键盘焦点可见样式 ==================== */
+/* 无障碍访问：键盘操作时显示焦点环，鼠标点击时不显示 */
+:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* 输入框内的焦点不需要额外轮廓 */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
