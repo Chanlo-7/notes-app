@@ -42,6 +42,8 @@
       <header id="sidebar-header">
         <h1 id="app-title">📝 随记</h1>
         <span id="app-subtitle">轻量笔记，随手记录</span>
+        <!-- 侧边栏折叠/展开按钮 -->
+        <button id="btn-toggle-sidebar" title="收起侧边栏">◀</button>
       </header>
 
       <!-- 新建笔记按钮 -->
@@ -89,12 +91,48 @@
         </ul>
       </div>
 
+      <!-- 当前笔记信息（选中笔记后显示，可编辑分类和标签） -->
+      <div id="sidebar-note-meta" style="display: none;">
+        <h3 id="sidebar-meta-title">📋 笔记信息</h3>
+
+        <!-- 分类选择 -->
+        <div class="sidebar-meta-row">
+          <label for="sidebar-category-select">📂 分类</label>
+          <select id="sidebar-category-select">
+            <!-- 分类选项由 JavaScript 动态生成 -->
+          </select>
+        </div>
+
+        <!-- 标签输入 -->
+        <div class="sidebar-meta-row">
+          <label for="sidebar-tags-input">🏷️ 标签</label>
+          <input
+            id="sidebar-tags-input"
+            type="text"
+            placeholder="多个标签用逗号分隔"
+            maxlength="100"
+          >
+        </div>
+
+        <!-- 时间戳 -->
+        <div class="sidebar-meta-row" id="sidebar-timestamps">
+          <span id="sidebar-created-time">🕐 创建：--</span>
+          <span id="sidebar-updated-time">🕐 修改：--</span>
+        </div>
+      </div>
+
       <!-- 侧边栏底部：笔记统计 -->
       <footer id="sidebar-footer">
         <span id="note-count">共 0 条笔记</span>
       </footer>
 
     </aside>
+
+    <!-- ==================== 侧边栏拖拽手柄（调整宽度用） ==================== -->
+    <div id="resize-handle"></div>
+
+    <!-- ==================== 侧边栏收起后显示的展开按钮 ==================== -->
+    <button id="btn-expand-sidebar" title="展开侧边栏" style="display: none;">▶</button>
 
     <!-- ==================== 右侧主内容区 ==================== -->
     <main id="main-content">
@@ -129,36 +167,6 @@
           placeholder="在这里输入笔记内容..."
           rows="15"
         ></textarea>
-
-        <!-- 笔记元信息区（分类、标签、时间） -->
-        <div id="note-meta">
-
-          <!-- 分类选择 -->
-          <div class="meta-row">
-            <label for="note-category-select">📂 分类：</label>
-            <select id="note-category-select">
-              <!-- 分类选项由 JavaScript 动态生成 -->
-            </select>
-          </div>
-
-          <!-- 标签输入 -->
-          <div class="meta-row">
-            <label for="note-tags-input">🏷️ 标签：</label>
-            <input
-              id="note-tags-input"
-              type="text"
-              placeholder="多个标签用逗号分隔，如：前端, HTML"
-              maxlength="100"
-            >
-          </div>
-
-          <!-- 时间戳展示 -->
-          <div class="meta-row" id="timestamps">
-            <span id="created-time">🕐 创建：--</span>
-            <span id="updated-time">🕐 修改：--</span>
-          </div>
-
-        </div>
 
         <!-- 操作按钮区 -->
         <div id="editor-actions">

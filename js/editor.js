@@ -36,17 +36,20 @@ var noteTitleInput = document.getElementById('note-title-input');
 /** 笔记内容输入框 */
 var noteContentInput = document.getElementById('note-content-input');
 
-/** 分类下拉框 */
-var noteCategorySelect = document.getElementById('note-category-select');
+/** 侧边栏中的分类下拉框（已从编辑区移到侧边栏） */
+var sidebarCategorySelect = document.getElementById('sidebar-category-select');
 
-/** 标签输入框 */
-var noteTagsInput = document.getElementById('note-tags-input');
+/** 侧边栏中的标签输入框（已从编辑区移到侧边栏） */
+var sidebarTagsInput = document.getElementById('sidebar-tags-input');
 
-/** 创建时间显示 */
-var createdTimeSpan = document.getElementById('created-time');
+/** 侧边栏笔记信息容器（选中笔记后显示） */
+var sidebarNoteMeta = document.getElementById('sidebar-note-meta');
 
-/** 修改时间显示 */
-var updatedTimeSpan = document.getElementById('updated-time');
+/** 侧边栏中的创建时间显示 */
+var sidebarCreatedTime = document.getElementById('sidebar-created-time');
+
+/** 侧边栏中的修改时间显示 */
+var sidebarUpdatedTime = document.getElementById('sidebar-updated-time');
 
 /** 删除按钮 */
 var btnDelete = document.getElementById('btn-delete');
@@ -83,8 +86,8 @@ function initEditor() {
     scheduleAutoSave();
   });
 
-  // --- 分类下拉框变化时自动保存 ---
-  noteCategorySelect.addEventListener('change', function () {
+  // --- 侧边栏分类下拉框变化时自动保存 ---
+  sidebarCategorySelect.addEventListener('change', function () {
     saveCurrentNote();
     // 分类变了，侧边栏的分类统计也需要更新
     if (typeof refreshSidebar === 'function') {
@@ -92,8 +95,8 @@ function initEditor() {
     }
   });
 
-  // --- 标签输入框变化时自动保存 ---
-  noteTagsInput.addEventListener('input', function () {
+  // --- 侧边栏标签输入框变化时自动保存 ---
+  sidebarTagsInput.addEventListener('input', function () {
     scheduleAutoSave();
   });
 
@@ -161,17 +164,17 @@ function renderCategoryOptions() {
       : (typeof PRESET_CATEGORIES !== 'undefined' ? PRESET_CATEGORIES : ['工作', '学习', '生活', '未分类']);
 
     // 保存当前选中的值（重新渲染后恢复）
-    var currentValue = noteCategorySelect.value;
+    var currentValue = sidebarCategorySelect.value;
 
     var html = '';
     categories.forEach(function (cat) {
       html += '<option value="' + escapeHTML(cat) + '">' + escapeHTML(cat) + '</option>';
     });
-    noteCategorySelect.innerHTML = html;
+    sidebarCategorySelect.innerHTML = html;
 
     // 恢复之前选中的值（如果还存在的话）
     if (currentValue && categories.indexOf(currentValue) !== -1) {
-      noteCategorySelect.value = currentValue;
+      sidebarCategorySelect.value = currentValue;
     }
   } catch (error) {
     console.error('渲染分类选项失败：', error);
@@ -202,17 +205,22 @@ function loadNoteToEditor(noteId, isNew) {
     editingNoteId = noteId;
     isNewNoteMode = isNew || false;
 
-    // --- 填充表单 ---
+    // --- 填充编辑区表单 ---
     noteTitleInput.value = note.title || '';
     noteContentInput.value = note.content || '';
-    noteCategorySelect.value = note.category || '未分类';
 
-    // 标签数组转为逗号分隔的字符串
-    noteTagsInput.value = (note.tags || []).join(', ');
+    // --- 填充侧边栏中的分类和标签 ---
+    sidebarCategorySelect.value = note.category || '未分类';
+    sidebarTagsInput.value = (note.tags || []).join(', ');
 
-    // 更新时间戳显示
-    createdTimeSpan.textContent = '🕐 创建：' + formatFullTime(note.createdAt);
-    updatedTimeSpan.textContent = '🕐 修改：' + formatFullTime(note.updatedAt);
+    // 更新时间戳显示（在侧边栏中）
+    sidebarCreatedTime.textContent = '🕐 创建：' + formatFullTime(note.createdAt);
+    sidebarUpdatedTime.textContent = '🕐 修改：' + formatFullTime(note.updatedAt);
+
+    // 显示侧边栏中的笔记信息面板
+    if (sidebarNoteMeta) {
+      sidebarNoteMeta.style.display = 'block';
+    }
 
     // --- 切换视图 ---
     showEditorView();
@@ -276,9 +284,9 @@ function saveCurrentNote() {
     var title = noteTitleInput.value.trim();
     var content = noteContentInput.value;
 
-    // 从标签输入框中解析标签数组
+    // 从侧边栏标签输入框中解析标签数组
     // 用户输入格式："HTML, CSS, 前端" → 解析成 ["HTML", "CSS", "前端"]
-    var tagsRaw = noteTagsInput.value;
+    var tagsRaw = sidebarTagsInput.value;
     var tags = [];
     if (tagsRaw.trim()) {
       tags = tagsRaw.split(',')  // 按逗号分割
@@ -294,7 +302,7 @@ function saveCurrentNote() {
     var updates = {
       title: title || '无标题',
       content: content,
-      category: noteCategorySelect.value,
+      category: sidebarCategorySelect.value,
       tags: tags
     };
 
@@ -306,8 +314,8 @@ function saveCurrentNote() {
       return false;
     }
 
-    // 更新时间戳显示（修改时间已更新）
-    updatedTimeSpan.textContent = '🕐 修改：' + formatFullTime(updatedNote.updatedAt);
+    // 更新时间戳显示（在侧边栏中，修改时间已更新）
+    sidebarUpdatedTime.textContent = '🕐 修改：' + formatFullTime(updatedNote.updatedAt);
 
     // 刷新侧边栏（因为标题可能变了，列表需要更新显示）
     if (typeof refreshSidebar === 'function') {
@@ -390,10 +398,13 @@ function hideModal() {
  */
 function confirmDeleteNote() {
   try {
+    // ⚠️ 重要：先保存回调函数，再关闭弹窗
+    // 因为 hideModal() 会把 pendingDeleteCallback 清空
+    // 如果先关弹窗再调用回调，回调已经变成 null 了！
+    var callback = pendingDeleteCallback;
     hideModal();
-    if (typeof pendingDeleteCallback === 'function') {
-      pendingDeleteCallback();
-      pendingDeleteCallback = null;
+    if (typeof callback === 'function') {
+      callback();
     }
   } catch (error) {
     console.error('确认删除失败：', error);
@@ -449,12 +460,19 @@ function showWelcomeView() {
     editorView.style.display = 'none';
     editingNoteId = null;
 
-    // 清空表单
+    // 清空编辑区表单
     noteTitleInput.value = '';
     noteContentInput.value = '';
-    noteTagsInput.value = '';
-    createdTimeSpan.textContent = '🕐 创建：--';
-    updatedTimeSpan.textContent = '🕐 修改：--';
+
+    // 清空侧边栏中的笔记信息
+    sidebarTagsInput.value = '';
+    sidebarCreatedTime.textContent = '🕐 创建：--';
+    sidebarUpdatedTime.textContent = '🕐 修改：--';
+
+    // 隐藏侧边栏中的笔记信息面板
+    if (sidebarNoteMeta) {
+      sidebarNoteMeta.style.display = 'none';
+    }
   } catch (error) {
     console.error('切换到欢迎画面失败：', error);
   }

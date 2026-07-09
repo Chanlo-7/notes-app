@@ -37,11 +37,14 @@ function initApp() {
       console.warn('⚠️ 编辑区模块未加载（initEditor 函数不存在）');
     }
 
-    // 第三步：渲染初始界面（显示欢迎画面 + 笔记列表）
+    // 第三步：初始化侧边栏拖拽与折叠功能
+    initSidebarResize();
+
+    // 第四步：渲染初始界面（显示欢迎画面 + 笔记列表）
     refreshSidebar();       // 渲染分类列表和笔记列表
     showWelcomeView();      // 显示欢迎画面
 
-    // 第四步：注册 PWA Service Worker（离线缓存功能）
+    // 第五步：注册 PWA Service Worker（离线缓存功能）
     registerServiceWorker();
 
     console.log('🎉 随记启动完成！');
@@ -62,7 +65,156 @@ function initApp() {
   }
 }
 
-// ==================== 2. PWA Service Worker 注册 ====================
+// ==================== 2. 侧边栏拖拽与折叠 ====================
+
+/** 侧边栏宽度的 localStorage 键名 */
+var SIDEBAR_WIDTH_KEY = 'suiji_sidebar_width';
+
+/** 侧边栏折叠状态的 localStorage 键名 */
+var SIDEBAR_COLLAPSED_KEY = 'suiji_sidebar_collapsed';
+
+/** 侧边栏默认宽度（px） */
+var DEFAULT_SIDEBAR_WIDTH = 290;
+
+/** 侧边栏最小宽度（px） */
+var MIN_SIDEBAR_WIDTH = 180;
+
+/** 侧边栏最大宽度（px） */
+var MAX_SIDEBAR_WIDTH = 500;
+
+/**
+ * 初始化侧边栏的拖拽调整宽度和折叠功能
+ */
+function initSidebarResize() {
+  try {
+    var sidebar = document.getElementById('sidebar');
+    var resizeHandle = document.getElementById('resize-handle');
+    var btnToggle = document.getElementById('btn-toggle-sidebar');
+    var btnExpand = document.getElementById('btn-expand-sidebar');
+    var app = document.getElementById('app');
+    var root = document.documentElement; // <html> 元素，CSS 变量定义在这里
+
+    // --- 恢复之前保存的侧边栏宽度 ---
+    var savedWidth = localStorage.getItem(SIDEBAR_WIDTH_KEY);
+    if (savedWidth) {
+      var widthNum = parseInt(savedWidth, 10);
+      if (widthNum >= MIN_SIDEBAR_WIDTH && widthNum <= MAX_SIDEBAR_WIDTH) {
+        root.style.setProperty('--sidebar-width', widthNum + 'px');
+      }
+    }
+
+    // --- 恢复之前保存的折叠状态 ---
+    var savedCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    if (savedCollapsed === 'true') {
+      app.classList.add('sidebar-collapsed');
+      btnExpand.style.display = 'flex';
+      btnToggle.textContent = '▶';
+    }
+
+    // ========== 折叠/展开逻辑 ==========
+
+    /**
+     * 收起侧边栏
+     */
+    function collapseSidebar() {
+      app.classList.add('sidebar-collapsed');
+      btnExpand.style.display = 'flex';
+      btnToggle.textContent = '▶';
+      btnToggle.title = '展开侧边栏';
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'true');
+    }
+
+    /**
+     * 展开侧边栏
+     */
+    function expandSidebar() {
+      app.classList.remove('sidebar-collapsed');
+      btnExpand.style.display = 'none';
+      btnToggle.textContent = '◀';
+      btnToggle.title = '收起侧边栏';
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
+    }
+
+    // 点击侧边栏内的折叠按钮
+    btnToggle.addEventListener('click', function () {
+      if (app.classList.contains('sidebar-collapsed')) {
+        expandSidebar();
+      } else {
+        collapseSidebar();
+      }
+    });
+
+    // 点击侧边栏外的展开按钮
+    btnExpand.addEventListener('click', function () {
+      expandSidebar();
+    });
+
+    // ========== 拖拽调整宽度逻辑 ==========
+
+    var isResizing = false;  // 是否正在拖拽
+
+    /**
+     * 鼠标按下拖拽手柄 → 开始拖拽
+     */
+    resizeHandle.addEventListener('mousedown', function (e) {
+      // 侧边栏收起时不允许拖拽
+      if (app.classList.contains('sidebar-collapsed')) return;
+
+      isResizing = true;
+      resizeHandle.classList.add('dragging');
+      document.body.classList.add('resizing');
+
+      e.preventDefault(); // 阻止默认的拖拽行为
+    });
+
+    /**
+     * 鼠标移动 → 实时更新侧边栏宽度
+     * 绑定在 document 上，这样鼠标移出手柄也能继续拖拽
+     */
+    document.addEventListener('mousemove', function (e) {
+      if (!isResizing) return;
+
+      // e.clientX 是鼠标距离浏览器窗口左边缘的距离
+      // 这个值就是侧边栏的新宽度（因为侧边栏从最左边开始）
+      var newWidth = e.clientX;
+
+      // 限制在最小和最大宽度之间
+      if (newWidth < MIN_SIDEBAR_WIDTH) {
+        newWidth = MIN_SIDEBAR_WIDTH;
+      }
+      if (newWidth > MAX_SIDEBAR_WIDTH) {
+        newWidth = MAX_SIDEBAR_WIDTH;
+      }
+
+      // 更新 CSS 变量，侧边栏宽度实时变化
+      root.style.setProperty('--sidebar-width', newWidth + 'px');
+    });
+
+    /**
+     * 鼠标松开 → 停止拖拽，保存宽度
+     */
+    document.addEventListener('mouseup', function () {
+      if (!isResizing) return;
+
+      isResizing = false;
+      resizeHandle.classList.remove('dragging');
+      document.body.classList.remove('resizing');
+
+      // 读取当前侧边栏宽度并保存到 localStorage
+      var currentWidth = getComputedStyle(root)
+        .getPropertyValue('--sidebar-width')
+        .trim()
+        .replace('px', '');
+      localStorage.setItem(SIDEBAR_WIDTH_KEY, currentWidth);
+    });
+
+    console.log('✅ 侧边栏拖拽与折叠功能初始化完成');
+  } catch (error) {
+    console.error('初始化侧边栏拖拽功能失败：', error);
+  }
+}
+
+// ==================== 3. PWA Service Worker 注册 ====================
 
 /**
  * 注册 Service Worker（PWA 离线缓存的核心）

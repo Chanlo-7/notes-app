@@ -151,6 +151,7 @@ input, textarea, select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: width var(--transition-normal), min-width var(--transition-normal);
 }
 
 /* ── 4.1 侧边栏头部 ── */
@@ -160,6 +161,8 @@ input, textarea, select {
   /* 底部渐变分割线 */
   border-bottom: 1px solid var(--border-light);
   background: linear-gradient(180deg, var(--bg-sidebar) 60%, rgba(248, 249, 252, 0.4));
+  /* 让折叠按钮可以绝对定位到右上角 */
+  position: relative;
 }
 
 #app-title {
@@ -180,6 +183,27 @@ input, textarea, select {
   color: var(--text-muted);
   letter-spacing: 1.5px;
   text-transform: uppercase;
+}
+
+/* 折叠侧边栏按钮 */
+#btn-toggle-sidebar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  transition: all var(--transition-fast);
+}
+
+#btn-toggle-sidebar:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 /* ── 4.2 新建笔记按钮 ── */
@@ -554,7 +578,92 @@ input, textarea, select {
   font-weight: 500;
 }
 
-/* ── 4.6 侧边栏底部 ── */
+/* ── 4.6 侧边栏笔记信息面板（选中笔记后显示） ── */
+#sidebar-note-meta {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  background-color: #FFF;
+}
+
+#sidebar-meta-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.sidebar-meta-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+
+.sidebar-meta-row label {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  min-width: 42px;
+  font-size: 12px;
+}
+
+/* 侧边栏中的分类下拉框 */
+#sidebar-category-select {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%236B6F8A' d='M5 7L1 2h8z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  padding-right: 22px;
+}
+
+#sidebar-category-select:focus {
+  border-color: var(--color-primary-light);
+}
+
+/* 侧边栏中的标签输入框 */
+#sidebar-tags-input {
+  flex: 1;
+  padding: 3px 6px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-sidebar);
+  color: var(--text-primary);
+  font-size: 12px;
+  transition: border-color var(--transition-fast);
+}
+
+#sidebar-tags-input:focus {
+  border-color: var(--color-primary-light);
+}
+
+#sidebar-tags-input::placeholder {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* 侧边栏中的时间戳 */
+#sidebar-timestamps {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+/* ── 4.7 侧边栏底部 ── */
 #sidebar-footer {
   padding: 10px var(--spacing-md);
   border-top: 1px solid var(--border-light);
@@ -565,6 +674,69 @@ input, textarea, select {
   font-size: 11px;
   color: var(--text-muted);
   font-weight: 500;
+}
+
+/* ==================== 4.8 拖拽手柄（调整侧边栏宽度） ==================== */
+#resize-handle {
+  width: 4px;
+  min-width: 4px;
+  height: 100%;
+  background: transparent;
+  cursor: col-resize;              /* 鼠标变成左右箭头 */
+  transition: background-color var(--transition-fast);
+  /* 让手柄稍微伸出，增大可点击区域（实际外观还是 4px） */
+  position: relative;
+  z-index: 10;
+}
+
+#resize-handle:hover,
+#resize-handle.dragging {
+  background-color: var(--color-primary-light);
+}
+
+/* 拖拽时禁止选中文字（否则拖拽过程中会选中页面上的文字） */
+body.resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+/* ==================== 4.9 收起侧边栏后的展开按钮 ==================== */
+#btn-expand-sidebar {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  width: 28px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #FFF;
+  background-color: var(--color-primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+  transition: all var(--transition-fast);
+  z-index: 100;
+}
+
+#btn-expand-sidebar:hover {
+  background-color: var(--color-primary-dark);
+  width: 32px;
+}
+
+/* ==================== 4.10 侧边栏收起状态 ==================== */
+/* 通过 CSS 变量 + max-width 实现平滑收起动画 */
+#app.sidebar-collapsed #sidebar {
+  max-width: 0 !important;
+  min-width: 0 !important;
+  width: 0 !important;
+  overflow: hidden;
+  border-right: none;
+  padding: 0;
+}
+
+#app.sidebar-collapsed #resize-handle {
+  display: none;
 }
 
 /* ==================== 5. 右侧主内容区 ==================== */
@@ -691,81 +863,7 @@ input, textarea, select {
   line-height: 1.9;
 }
 
-/* ── 5.3 笔记元信息 ── */
-#note-meta {
-  padding: var(--spacing-md) 0;
-  margin-top: var(--spacing-md);
-  border-top: 1px solid var(--border-light);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.meta-row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: 13px;
-  color: var(--text-secondary);
-  flex-wrap: wrap;
-}
-
-.meta-row label {
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--text-primary);
-  min-width: 48px;
-}
-
-/* 分类下拉框 */
-#note-category-select {
-  padding: 5px 10px;
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background-color: #FFF;
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: 13px;
-  transition: all var(--transition-fast);
-  /* 自定义下拉箭头 */
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6F8A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  padding-right: 28px;
-}
-
-#note-category-select:focus {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-focus);
-}
-
-/* 标签输入框 */
-#note-tags-input {
-  flex: 1;
-  padding: 5px 10px;
-  border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background-color: #FFF;
-  font-size: 13px;
-  min-width: 180px;
-  transition: all var(--transition-fast);
-}
-
-#note-tags-input:focus {
-  border-color: var(--color-primary-light);
-  box-shadow: var(--shadow-focus);
-}
-
-#timestamps {
-  display: flex;
-  gap: var(--spacing-md);
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-/* ── 5.4 操作按钮 ── */
+/* ── 5.3 操作按钮 ── */
 #editor-actions {
   display: flex;
   gap: var(--spacing-sm);
